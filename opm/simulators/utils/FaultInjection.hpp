@@ -82,6 +82,14 @@ inline int worldRank()
     return 0;
 }
 
+// The rank, remembered at the first site: the list is printed at exit,
+// after MPI_Finalize(), when MPI may no longer be asked.
+inline int& cachedRank()
+{
+    static int rank = -1;
+    return rank;
+}
+
 inline std::map<std::string, int>& counts()
 {
     static std::map<std::string, int> c;
@@ -91,7 +99,7 @@ inline std::map<std::string, int>& counts()
 inline void printSites()
 {
     std::ostringstream out;
-    const int rank = worldRank();
+    const int rank = cachedRank();
     for (const auto& [site, n] : counts()) {
         out << "FAULT-SITE rank " << rank << ' ' << site << ' ' << n << '\n';
     }
@@ -165,12 +173,15 @@ inline void reached(const char* file, const int line)
     if (!s.active && !s.list) {
         return;
     }
+    if (cachedRank() < 0) {
+        cachedRank() = worldRank();
+    }
     const std::string site = siteName(file, line);
     const int n = ++counts()[site];
     if (!s.active || site != s.site || n != s.hit) {
         return;
     }
-    const int rank = worldRank();
+    const int rank = cachedRank();
     if (!s.all_ranks && rank != s.rank) {
         return;
     }
