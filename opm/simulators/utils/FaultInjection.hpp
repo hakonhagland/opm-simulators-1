@@ -169,16 +169,35 @@ inline std::string siteName(const char* file, const int line)
     return f + ":" + std::to_string(line);
 }
 
+inline void reachedSite(const std::string& site);
+
 inline void reached(const char* file, const int line)
 {
     const Spec& s = spec();
     if (!s.active && !s.list) {
         return;
     }
+    reachedSite(siteName(file, line));
+}
+
+// A site in a loop over the wells of this rank: the site name carries the
+// well name, "file:line@WELL". Only the ranks that own the well reach it, so
+// "<site>@WELL:all" throws on the owners of WELL only.
+inline void reachedWell(const char* file, const int line, const std::string& well)
+{
+    const Spec& s = spec();
+    if (!s.active && !s.list) {
+        return;
+    }
+    reachedSite(siteName(file, line) + "@" + well);
+}
+
+inline void reachedSite(const std::string& site)
+{
+    const Spec& s = spec();
     if (cachedRank() < 0) {
         cachedRank() = worldRank();
     }
-    const std::string site = siteName(file, line);
     const int n = ++counts()[site];
     if (!s.active || site != s.site || n != s.hit) {
         return;
@@ -203,5 +222,7 @@ inline void reached(const char* file, const int line)
 } // namespace Opm::FaultInjection
 
 #define OPM_FAULT_POINT() ::Opm::FaultInjection::reached(__FILE__, __LINE__)
+#define OPM_FAULT_POINT_WELL(well_name) \
+    ::Opm::FaultInjection::reachedWell(__FILE__, __LINE__, (well_name))
 
 #endif // OPM_FAULT_INJECTION_HPP

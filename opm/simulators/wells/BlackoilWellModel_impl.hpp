@@ -188,7 +188,7 @@ namespace Opm {
         const uint64_t effective_events_mask = ScheduleEvents::WELL_STATUS_CHANGE
                         + ScheduleEvents::NEW_WELL;
         const auto& events = this->schedule()[reportStepIdx].wellgroup_events();
-        for (auto& wellPtr : this->well_container_) {
+        for (auto& wellPtr : this->well_container_) { OPM_FAULT_POINT_WELL(wellPtr->name());
             const bool well_opened_this_step = this->report_step_starts_ &&
                                                events.hasEvent(wellPtr->name(),
                                                                effective_events_mask);
@@ -440,7 +440,7 @@ namespace Opm {
 
             // update the updated cell flag
             std::fill(is_cell_perforated_.begin(), is_cell_perforated_.end(), false);
-            for (auto& well : well_container_) {
+            for (auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                 well->updatePerforatedCell(is_cell_perforated_);
             }
 
@@ -459,7 +459,7 @@ namespace Opm {
         OPM_END_PARALLEL_TRY_CATCH_LOG(local_deferredLogger, "beginTimeStep() failed: ",
                                         this->terminal_output_, simulator_.vanguard().grid().comm());
 
-        for (auto& well : well_container_) {
+        for (auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->setVFPProperties(this->vfp_properties_.get());
             well->setGuideRate(&this->guideRate_);
         }
@@ -467,7 +467,7 @@ namespace Opm {
         this->updateFiltrationModelsPreStep(local_deferredLogger);
 
         // Close completions due to economic reasons
-        for (auto& well : well_container_) {
+        for (auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->closeCompletions(this->wellTestState());
         }
 
@@ -479,14 +479,14 @@ namespace Opm {
             // have proper multi-phase rates proportional to rates at bhp zero.
             // This is done only for producers, as injectors will only have a single
             // nonzero phase anyway.
-            for (const auto& well : well_container_) {
+            for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                 if (well->isProducer() && !well->wellIsStopped()) {
                     well->initializeProducerWellState(simulator_, this->wellState(), local_deferredLogger);
                 }
             }
         }
 
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             if (well->isVFPActive(local_deferredLogger)){
                 well->setPrevSurfaceRates(this->wellState(), this->prevWellState());
             }
@@ -543,7 +543,7 @@ namespace Opm {
         this->updateAndCommunicateGroupData(reportStepIdx, /*update_wellgrouptarget*/ true);
         try {
             // Compute initial well solution for new wells and injectors that change injection type i.e. WAG.
-            for (auto& well : well_container_) {
+            for (auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                 const uint64_t effective_events_mask = ScheduleEvents::WELL_STATUS_CHANGE
                         + ScheduleEvents::INJECTION_TYPE_CHANGED
                         + ScheduleEvents::WELL_SWITCHED_INJECTOR_PRODUCER
@@ -722,13 +722,13 @@ namespace Opm {
 
         auto logger_guard = this->groupStateHelper().pushLogger();
         auto& local_deferredLogger = this->groupStateHelper().deferredLogger();
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             if (getPropValue<TypeTag, Properties::EnablePolymerMW>() && well->isInjector()) {
                 well->updateWaterThroughput(dt, this->wellState());
             }
         }
         // update connection transmissibility factor and d factor (if applicable) in the wellstate
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->updateConnectionTransmissibilityFactor(simulator_, this->wellState().well(well->indexOfWell()));
             well->updateConnectionDFactor(simulator_, this->wellState().well(well->indexOfWell()));
         }
@@ -759,7 +759,7 @@ namespace Opm {
         this->updateInjMult(local_deferredLogger);
 
         // report well switching
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->reportWellSwitching(this->wellState().well(well->indexOfWell()), local_deferredLogger);
         }
         // report group switching
@@ -808,7 +808,7 @@ namespace Opm {
         this->calculateProductivityIndexValues(local_deferredLogger);
 
         // See WellInterface::consolidatePhaseMixingRates.
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->consolidatePhaseMixingRates(this->wellState());
         }
 
@@ -1119,7 +1119,7 @@ namespace Opm {
         }
 
         this->well_container_generic_.clear();
-        for (auto& w : well_container_) {
+        for (auto& w : well_container_) { OPM_FAULT_POINT_WELL(w->name());
             this->well_container_generic_.push_back(w.get());
         }
 
@@ -1318,7 +1318,7 @@ namespace Opm {
     BlackoilWellModel<TypeTag>::
     stashWellSolveStats()
     {
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             addSolveStats(*well);
         }
     }
@@ -1532,7 +1532,7 @@ namespace Opm {
     assembleWellEq(const double dt)
     {
         OPM_TIMEFUNCTION();
-        for (auto& well : well_container_) {
+        for (auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->assembleWellEq(simulator_, dt, this->groupStateHelper(), this->wellState());
         }
     }
@@ -1544,7 +1544,7 @@ namespace Opm {
     prepareWellsBeforeAssembling(const double dt)
     {
         OPM_TIMEFUNCTION();
-        for (auto& well : well_container_) {
+        for (auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->prepareWellBeforeAssembling(
                 simulator_, dt, this->groupStateHelper(), this->wellState()
             );
@@ -1563,7 +1563,7 @@ namespace Opm {
         // on one of them (WetGasPvt::saturationPressure might throw if not converged)
         OPM_BEGIN_PARALLEL_TRY_CATCH();
 
-        for (auto& well: well_container_) {
+        for (auto& well: well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->assembleWellEqWithoutIteration(simulator_, this->groupStateHelper(), dt, this->wellState(),
                                                  /*solving_with_zero_rate=*/false);
         }
@@ -1579,7 +1579,7 @@ namespace Opm {
     {
         // Pre-compute cell rates for all wells
         cellRates_.clear();
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->addCellRates(cellRates_);
         }
     }
@@ -1591,7 +1591,7 @@ namespace Opm {
     {
         // Pre-compute cell rates only for wells in the specified domain
         cellRates_.clear();
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             const auto it = well_domain_map.find(well->name());
             if (it != well_domain_map.end() && it->second == domainIndex) {
                 well->addCellRates(cellRates_);
@@ -1614,7 +1614,7 @@ namespace Opm {
         {
             return !interior[cell] && std::ranges::binary_search(domain_cells, cell);
         };
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             const auto it = well_domain_map.find(well->name());
             if (it != well_domain_map.end() && it->second != domainIndex) {
                 well->addConstantCellRates(cellRates_, in_overlap);
@@ -1698,7 +1698,7 @@ namespace Opm {
             jacobian[wdof][wdof] = 1.0;// better scaling ?
         }
 
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->addWellPressureEquations(jacobian,
                                            weights,
                                            pressureVarIndex,
@@ -1716,7 +1716,7 @@ namespace Opm {
         // NB this loop may write multiple times to the same element
         // if a cell is perforated by more than one well, so it should
         // not be OpenMP-parallelized.
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             if (!well->isOperableAndSolvable() && !well->wellIsStopped()) {
                 continue;
             }
@@ -1765,7 +1765,7 @@ namespace Opm {
         auto loggerGuard = this->groupStateHelper().pushLogger();
         OPM_BEGIN_PARALLEL_TRY_CATCH();
         {
-            for (const auto& well : well_container_) {
+            for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                 const auto& cells = well->cells();
                 x_local_.resize(cells.size());
 
@@ -1805,7 +1805,7 @@ namespace Opm {
         const bool relaxTolerance = iterCtx.shouldRelax(param_.strict_outer_iter_wells_ + 1);
         {
             auto logger_guard = this->groupStateHelper().pushLogger();
-            for (const auto& well : well_container_) {
+            for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                 if (well->isOperableAndSolvable() || well->wellIsStopped()) {
                     local_report += well->getWellConvergence(
                             this->groupStateHelper(), B_avg,
@@ -1851,7 +1851,7 @@ namespace Opm {
     calculateExplicitQuantities() const
     {
         // TODO: checking isOperableAndSolvable() ?
-        for (auto& well : well_container_) {
+        for (auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->calculateExplicitQuantities(simulator_, this->groupStateHelper());
         }
     }
@@ -1881,7 +1881,7 @@ namespace Opm {
             const auto& iter_ctx = simulator_.problem().iterationContext();
             if (iter_ctx.withinNupcol(nupcol)) {
                 OPM_BEGIN_PARALLEL_TRY_CATCH()
-                    for (const auto& well : well_container_) {
+                    for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                         well->updateWeldrawMaxRate(simulator_, this->wellState(), deferred_logger);
                     }
                 OPM_END_PARALLEL_TRY_CATCH("BlackoilWellModel: updating WELDRAW rate limits failed: ",
@@ -1905,7 +1905,7 @@ namespace Opm {
                 // For MS Wells a linear solve is performed below and the matrix might be singular.
                 // We need to communicate the exception thrown to the others and rethrow.
                 OPM_BEGIN_PARALLEL_TRY_CATCH()
-                    for (const auto& well : well_container_) {
+                    for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                         const auto mode = WellInterface<TypeTag>::IndividualOrGroup::Group;
                         const bool changed_well = well->updateWellControl(
                             simulator_, mode, this->groupStateHelper(), this->wellState()
@@ -1930,7 +1930,7 @@ namespace Opm {
                 // For MS Wells a linear solve is performed below and the matrix might be singular.
                 // We need to communicate the exception thrown to the others and rethrow.
                 OPM_BEGIN_PARALLEL_TRY_CATCH()
-                    for (const auto& well : well_container_) {
+                    for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
                         const auto mode = WellInterface<TypeTag>::IndividualOrGroup::Individual;
                         const bool changed_well = well->updateWellControl(
                             simulator_, mode, this->groupStateHelper(), this->wellState()
@@ -1969,7 +1969,7 @@ namespace Opm {
         // have a parallel try catch here to thrown on all processes.
         OPM_BEGIN_PARALLEL_TRY_CATCH()
         // if a well or group change control it affects all wells that are under the same group
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             // We only want to update wells under group-control here
             const auto& ws = this->wellState().well(well->indexOfWell());
             if (ws.production_cmode ==  Well::ProducerCMode::GRUP ||
@@ -2038,7 +2038,7 @@ namespace Opm {
         OPM_TIMEFUNCTION();
         auto logger_guard = this->groupStateHelper().pushLogger();
         auto& local_deferredLogger = this->groupStateHelper().deferredLogger();
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             const auto& wname = well->name();
             const auto wasClosed = wellTestState.well_is_closed(wname);
             well->checkWellOperability(simulator_,
@@ -2144,7 +2144,7 @@ namespace Opm {
     BlackoilWellModel<TypeTag>::
     calculateProductivityIndexValues(DeferredLogger& deferred_logger)
     {
-        for (const auto& wellPtr : this->well_container_) {
+        for (const auto& wellPtr : this->well_container_) { OPM_FAULT_POINT_WELL(wellPtr->name());
             this->calculateProductivityIndexValues(wellPtr.get(), deferred_logger);
         }
     }
@@ -2207,7 +2207,7 @@ namespace Opm {
         // Need to check this before clearing events
         const bool do_prestep_network_rebalance = this->shouldDoPreStepNetworkRebalance_(episodeIdx);
 
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             auto& events = this->wellState().well(well->indexOfWell()).events;
             if (events.hasEvent(WellState<Scalar, IndexTraits>::event_mask)) {
                 well->updateWellStateWithTarget(
@@ -2298,7 +2298,7 @@ namespace Opm {
     BlackoilWellModel<TypeTag>::
     updatePrimaryVariables()
     {
-        for (const auto& well : well_container_) {
+        for (const auto& well : well_container_) { OPM_FAULT_POINT_WELL(well->name());
             well->updatePrimaryVariables(this->groupStateHelper());
         }
     }

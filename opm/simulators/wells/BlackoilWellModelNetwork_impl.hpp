@@ -177,7 +177,7 @@ update(const bool mandatory_network_balance,
                 break;
             }
 
-            for (const auto& well : well_model_) {
+            for (const auto& well : well_model_) { OPM_FAULT_POINT_WELL(well->name());
                 if (!well->wellEcl().predictionMode()) {
                      continue;
                 }
@@ -285,7 +285,7 @@ computeWellGroupThp(const double dt, DeferredLogger& local_deferredLogger)
             auto mismatch = [&] (auto group_thp) {
                 Scalar group_rate(0.0);
                 Scalar rate(0.0);
-                for (auto& well : well_model_) {
+                for (auto& well : well_model_) { OPM_FAULT_POINT_WELL(well->name());
                     // The choke regulates the production of the group, so
                     // an injector in the group takes no part in the rate
                     // that is matched against the target.
@@ -415,7 +415,7 @@ computeWellGroupThp(const double dt, DeferredLogger& local_deferredLogger)
                 well_group_thp = std::max(autochoke_thp.value(), nodal_pressure);
             }
 
-            for (auto& well : well_model_) {
+            for (auto& well : well_model_) { OPM_FAULT_POINT_WELL(well->name());
                 std::string well_name = well->name();
 
                 if (well->isInjector() || !well->wellEcl().predictionMode())

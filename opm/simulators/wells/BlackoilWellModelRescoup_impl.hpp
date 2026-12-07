@@ -219,7 +219,7 @@ receiveCoupledNetworkActiveStatus()
     if (!this->reservoirCouplingSlave().connectedToMasterCoupledNetwork()) {
         // No master pressures this sync step: the node pressures are the slave's own again.
         this->network_.setNodePressureOverrides({});
-        for (auto& well : this->wellContainer()) {
+        for (auto& well : this->wellContainer()) { OPM_FAULT_POINT_WELL(well->name());
             well->setLogAllControlSwitches(false);
         }
     }
@@ -294,13 +294,13 @@ receiveMasterGroupNodePressuresFromMaster()
     // switches ends this, but only counts switches after NUPCOL iterations, which the
     // exchanges (made before the Newton iterations) never reach.  Count the switches
     // during the exchange so that such a well is kept on THP control.
-    for (auto& well : this->wellContainer()) {
+    for (auto& well : this->wellContainer()) { OPM_FAULT_POINT_WELL(well->name());
         well->setLogAllControlSwitches(false);
     }
     if (pressures.empty()) return;
     const auto& summary_state = this->well_model_.summaryState();
     auto& well_state = this->wellState();
-    for (auto& well : this->wellContainer()) {
+    for (auto& well : this->wellContainer()) { OPM_FAULT_POINT_WELL(well->name());
         if (!well->isProducer() || !well->wellEcl().predictionMode()) continue;
         const auto& group_name = well->wellEcl().groupName();
         if (this->wellIsBelowOverriddenNode_(group_name, overrides)) {

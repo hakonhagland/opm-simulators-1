@@ -30,6 +30,7 @@
 #include <opm/simulators/wells/GasLiftStage2.hpp>
 #include <opm/simulators/wells/WellInterfaceGeneric.hpp>
 #include <opm/simulators/wells/WellState.hpp>
+#include <opm/simulators/utils/FaultInjection.hpp>
 
 #include <fmt/format.h>
 
@@ -55,7 +56,7 @@ gliftDebugShowALQ(const std::vector<WellInterfaceGeneric<Scalar, IndexTraits>*>&
                   const WellState<Scalar, IndexTraits>& wellState,
                   DeferredLogger& deferred_logger)
 {
-    for (const auto& well : well_container) {
+    for (const auto& well : well_container) { OPM_FAULT_POINT_WELL(well->name());
         if (well->isProducer()) {
             const auto alq = wellState.well(well->name()).alq_state.get();
             const std::string msg = fmt::format("ALQ_REPORT : {} : {}",

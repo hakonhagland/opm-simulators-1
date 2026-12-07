@@ -78,6 +78,7 @@
 
 #if HAVE_MPI
 #include <opm/simulators/utils/MPISerializer.hpp>
+#include <opm/simulators/utils/FaultInjection.hpp>
 #endif
 
 #include <algorithm>
@@ -1579,7 +1580,7 @@ updateAndCommunicateGroupData(const int reportStepIdx,
     // during local well solves. Temporarily stopped wells do not contribute
     // to groups and are therefore not considered in the group target calculations.
     std::vector<WellStatus> well_status(this->numLocalWells(), WellStatus::SHUT);
-    for (const auto& well : well_container_generic_) {
+    for (const auto& well : well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         well_status[well->indexOfWell()] = well->wellStatus();
     }
 
@@ -1673,7 +1674,7 @@ updateAndCommunicateGroupData(const int reportStepIdx,
     }
 
     if (update_wellgrouptarget) {
-        for (const auto& well : well_container_generic_) {
+        for (const auto& well : well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
             auto& ws = this->wellState().well(well->indexOfWell());
             const Group& group = this->schedule().getGroup(well->wellEcl().groupName(), reportStepIdx);
             std::vector<Scalar> resv_coeff(this->numPhases(), 0.0);
@@ -1870,7 +1871,7 @@ inferLocalShutWells()
     const auto nw = this->numLocalWells();
 
     auto used = std::vector<bool>(nw, false);
-    for (const auto& wellPtr : this->well_container_generic_) {
+    for (const auto& wellPtr : this->well_container_generic_) { OPM_FAULT_POINT_WELL(wellPtr->name());
         used[wellPtr->indexOfWell()] = true;
     }
 
@@ -1885,7 +1886,7 @@ template<typename Scalar, typename IndexTraits>
 void BlackoilWellModelGeneric<Scalar, IndexTraits>::
 calculateEfficiencyFactors(const int reportStepIdx)
 {
-    for (auto& well : well_container_generic_) {
+    for (auto& well : well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         const Well& wellEcl = well->wellEcl();
         Scalar well_efficiency_factor = wellEcl.getEfficiencyFactor() *
                                         wellState().getGlobalEfficiencyScalingFactor(well->name());
@@ -1917,7 +1918,7 @@ template<typename Scalar, typename IndexTraits>
 void BlackoilWellModelGeneric<Scalar, IndexTraits>::
 setRepRadiusPerfLength()
 {
-    for (const auto& well : well_container_generic_) {
+    for (const auto& well : well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         well->setRepRadiusPerfLength();
     }
 }
@@ -1935,7 +1936,7 @@ updateWellPotentials(const int reportStepIdx,
     auto exc_type = ExceptionType::NONE;
     std::string exc_msg;
     std::size_t widx = 0;
-    for (const auto& well : well_container_generic_) {
+    for (const auto& well : well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         const bool needed_for_summary =
                 ((summaryConfig.hasSummaryKey( "WWPI:" + well->name()) ||
                   summaryConfig.hasSummaryKey( "WOPI:" + well->name()) ||
@@ -2218,7 +2219,7 @@ int BlackoilWellModelGeneric<Scalar, IndexTraits>::numLocalNonshutWells() const
 template<typename Scalar, typename IndexTraits>
 void BlackoilWellModelGeneric<Scalar, IndexTraits>::initInjMult()
 {
-    for (auto& well : this->well_container_generic_) {
+    for (auto& well : this->well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         if (well->wellEcl().hasActiveInjMult()) {
             const auto& ws = this->wellState().well(well->indexOfWell());
             const auto& perf_data = ws.perf_data;
@@ -2238,7 +2239,7 @@ updateFiltrationModelsPostStep(const double dt,
                                const InvBFunction& inv_b,
                                DeferredLogger& deferred_logger)
 {
-    for (auto& well : this->well_container_generic_) {
+    for (auto& well : this->well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         if (well->isInjector()) {
             // Zero unless updated below (no concentration, MULTI injector);
             // the cake and the totals carry over.
@@ -2283,7 +2284,7 @@ template<typename Scalar, typename IndexTraits>
 void BlackoilWellModelGeneric<Scalar, IndexTraits>::
 updateInjMult(DeferredLogger& deferred_logger)
 {
-    for (const auto& well : this->well_container_generic_) {
+    for (const auto& well : this->well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         if (well->wellEcl().hasActiveInjMult()) {
             well->updateInjMult(this->prev_inj_multipliers_[well->name()], deferred_logger);
         }
@@ -2294,7 +2295,7 @@ template<typename Scalar, typename IndexTraits>
 void BlackoilWellModelGeneric<Scalar, IndexTraits>::
 updateFiltrationModelsPreStep(DeferredLogger& deferred_logger)
 {
-    for (auto& well : this->well_container_generic_) {
+    for (auto& well : this->well_container_generic_) { OPM_FAULT_POINT_WELL(well->name());
         if (well->isInjector()) {
             const auto it = filter_cake_.find(well->name());
             if (it != filter_cake_.end()) {
@@ -2310,7 +2311,7 @@ void BlackoilWellModelGeneric<Scalar, IndexTraits>::
 logPrimaryVars() const
 {
     std::ostringstream os;
-    for (const auto& w : this->well_container_generic_) {
+    for (const auto& w : this->well_container_generic_) { OPM_FAULT_POINT_WELL(w->name());
         os << w->name() << ":";
         auto pv = w->getPrimaryVars();
         for (const Scalar v : pv) {

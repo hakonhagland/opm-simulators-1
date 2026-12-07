@@ -186,7 +186,7 @@ gasLiftOptimizationStage1(const Simulator& simulator,
         GLiftSyncGroups groups_to_sync;
         if (comm.rank() ==  i) {
             // Run stage1: Optimize single wells while also checking group limits
-            for (const auto& well : well_container) {
+            for (const auto& well : well_container) { OPM_FAULT_POINT_WELL(well->name());
                 // NOTE: Only the wells in "group_info" needs to be optimized
                 if (group_info.hasWell(well->name())) {
                     gasLiftOptimizationStage1SingleWell(well.get(),
@@ -298,7 +298,7 @@ BlackoilWellModelGasLift<TypeTag>::
 initGliftEclWellMap(const std::vector<WellInterfacePtr>& well_container,
                     GLiftEclWells& ecl_well_map)
 {
-    for (const auto& well : well_container) {
+    for (const auto& well : well_container) { OPM_FAULT_POINT_WELL(well->name());
         ecl_well_map.try_emplace(well->name(), &well->wellEcl(), well->indexOfWell());
     }
 }
@@ -316,7 +316,7 @@ updateWellPotentials(const Simulator& simulator,
     const int np = wellState.numPhases();
     std::string exc_msg;
     auto exc_type = ExceptionType::NONE;
-    for (const auto& well : well_container) {
+    for (const auto& well : well_container) { OPM_FAULT_POINT_WELL(well->name());
         if (well->isInjector() || !well->wellEcl().predictionMode())
             continue;
 
