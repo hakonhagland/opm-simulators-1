@@ -92,8 +92,10 @@ inline int& cachedRank()
 
 inline std::map<std::string, int>& counts()
 {
-    static std::map<std::string, int> c;
-    return c;
+    // Never freed: printSites() runs at exit, after the destructors of
+    // function-local statics constructed later than its registration.
+    static auto* c = new std::map<std::string, int>;
+    return *c;
 }
 
 inline void printSites()
