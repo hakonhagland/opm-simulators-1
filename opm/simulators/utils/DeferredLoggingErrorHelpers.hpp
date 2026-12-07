@@ -26,6 +26,7 @@
 #include <opm/common/Exceptions.hpp>
 
 #include <opm/simulators/utils/DeferredLogger.hpp>
+#include <opm/simulators/utils/FaultInjection.hpp>
 #include <opm/simulators/utils/gatherDeferredLogger.hpp>
 
 #include <opm/simulators/utils/ParallelCommunication.hpp>
@@ -199,7 +200,8 @@ inline void logAndCheckForProblemsAndThrow(Opm::DeferredLogger& deferred_logger,
 #define OPM_BEGIN_PARALLEL_TRY_CATCH()    \
 std::string obptc_exc_msg;                \
 auto obptc_exc_type = Opm::ExceptionType::NONE; \
-try {
+try {                                     \
+OPM_FAULT_POINT();
 
 /// \brief Inserts catch classes for the parallel try-catch
 ///
